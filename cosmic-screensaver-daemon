@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Drives swayidle: on COSMIC_SCREENSAVER_TIMEOUT_SECONDS of idle, launch the
+# screensaver. Any input triggers `resume`, which kills the screensaver via
+# its PID file. Self-locates the project so the autostart .desktop can use
+# this script unchanged after install.
+
+set -euo pipefail
+
+PROJECT_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+TIMEOUT="${COSMIC_SCREENSAVER_TIMEOUT_SECONDS:-300}"
+SCREENSAVER_BIN="${COSMIC_SCREENSAVER_BIN:-$PROJECT_DIR/.venv/bin/cosmic-screensaver}"
+PID_FILE="${XDG_RUNTIME_DIR:-/tmp}/cosmic-screensaver.pid"
+
+if ! command -v swayidle >/dev/null 2>&1; then
+    echo "swayidle not installed; run install.sh" >&2
+    exit 1
+fi
+
+if [[ ! -x "$SCREENSAVER_BIN" ]]; then
+    echo "screensaver binary not found at $SCREENSAVER_BIN" >&2
+    exit 1
+fi
+
+exec swayidle -w \
+    timeout "$TIMEOUT" "$SCREENSAVER_BIN" \
+    resume "[ -r '$PID_FILE' ] && kill -TERM \"\$(cat '$PID_FILE')\" 2>/dev/null || true"

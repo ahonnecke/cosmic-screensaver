@@ -1,0 +1,38 @@
+// Dark Transit — by Xor, https://www.shadertoy.com/view/WcdczB
+// MIT License. Shadertoy mainImage body only; wrapped at runtime.
+
+#define T        iTime*4. + 5. + 5.*sin(iTime*.3)
+#define P(z)     vec3( 12.* cos( (z)*vec2(.1,.12) ) , z)
+#define A(F,H,K) abs(dot( sin(F*p*K), H +p-p )) / K
+
+void mainImage(out vec4 o, in vec2 u) {
+    float t,s,i,d,e;
+    vec3  c,r = iResolution;
+
+    u = ( u - r.xy/2. ) / r.y;
+    if (abs(u.y) > .375) { o *= i; return; }
+
+    vec3  p = P(T),
+          Z = normalize( P(T+4.) - p),
+          X = normalize(vec3(Z.z,0,-Z)),
+          D = vec3(u, 1) * mat3(-X, cross(X, Z), Z);
+
+    for(; i++ < 28. && d < 3e1 ;
+        c += 1./s + 1e1*vec3(1,2,5)/max(e, .6)
+    )
+        p += D * s,
+        X = P(p.z),
+        t = sin(iTime),
+        e = length(p - vec3(
+                    X.x + t,
+                    X.y + t*2.,
+                    6.+T + t*2.))-.01,
+        s = cos(p.z*.6)*2.+ 4.
+          - min( length(p.xy - X.x - 6.)
+               , length((p-X).xy) )
+          + A(  4., .25, .1)
+          + A(T+8., .22, 2.),
+        d += s = min(e,.01+.3*abs(s));
+
+    o.rgb = c*c/1e6;
+}
